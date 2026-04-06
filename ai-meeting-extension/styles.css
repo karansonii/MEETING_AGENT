@@ -1,0 +1,25 @@
+/* styles.css — reference only, badge styles are injected inline by content.js */
+
+#ai-notetaker-badge {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 2147483647;
+  padding: 9px 15px;
+  background: rgba(15, 15, 26, 0.93);
+  color: #e8e8f0;
+  border: 1px solid rgba(167, 139, 250, 0.6);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  align-items: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+@keyframes _ai_pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.45; transform: scale(0.82); }
+}

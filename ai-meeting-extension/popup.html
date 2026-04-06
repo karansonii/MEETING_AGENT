@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AI Meeting Notetaker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 280px;
+      background: #0f0f1a;
+      color: #e8e8f0;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 18px 16px;
+    }
+
+    /* Header */
+    .header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .header h2 { font-size: 0.95rem; color: #a78bfa; font-weight: 700; }
+    .subtitle { font-size: 0.7rem; color: #6b7280; margin-bottom: 14px; }
+
+    /* Status card */
+    .status-card {
+      background: rgba(167,139,250,0.07);
+      border: 1px solid rgba(167,139,250,0.18);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .status-row { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #4b5563; flex-shrink: 0;
+    }
+    .dot.active {
+      background: #f87171;
+      animation: pulse 1s ease-in-out infinite;
+    }
+    .dot.ready { background: #34d399; }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.5; transform:scale(0.8); }
+    }
+    #status-text { color: #e8e8f0; }
+
+    /* Volume meter */
+    .meter-wrap {
+      margin-top: 8px;
+      display: none;
+    }
+    .meter-label { font-size: 0.65rem; color: #6b7280; margin-bottom: 3px; }
+    .meter-track {
+      background: rgba(255,255,255,0.07);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #34d399, #a78bfa);
+      transition: width 0.25s ease;
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    button {
+      flex: 1;
+      padding: 9px 6px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+    #btn-start { background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; }
+    #btn-stop  { background: #ef4444; color: #fff; }
+
+    /* Warning */
+    .warning {
+      font-size: 0.72rem;
+      color: #f59e0b;
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: none;
+      margin-bottom: 8px;
+    }
+
+    /* Meeting info */
+    .meeting-info {
+      font-size: 0.68rem;
+      color: #6b7280;
+      margin-top: 6px;
+      text-align: center;
+    }
+    #meeting-url {
+      color: #a78bfa;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 240px;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span>🎙</span>
+    <h2>AI Meeting Notetaker</h2>
+  </div>
+  <div class="subtitle">Google Meet &amp; Microsoft Teams</div>
+
+  <div class="status-card">
+    <div class="status-row">
+      <div class="dot" id="status-dot"></div>
+      <span id="status-text">Ready</span>
+    </div>
+    <div class="meter-wrap" id="meter-wrap">
+      <div class="meter-label">🎤 Audio level</div>
+      <div class="meter-track">
+        <div class="meter-fill" id="meter-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning" id="warning">
+    ⚠ Please open a Google Meet or Teams tab first, then click Start.
+  </div>
+
+  <div class="btn-row">
+    <button id="btn-start">🔴 Start</button>
+    <button id="btn-stop" disabled>⏹ Stop</button>
+  </div>
+
+  <div class="meeting-info">
+    <span id="meeting-url"></span>
+  </div>
+
+  <!-- Live transcript section — hidden until first segment arrives -->
+  <div id="tx-section" style="display:none; margin-top:10px;">
+    <div style="font-size:0.68rem; color:#a78bfa; font-weight:600; margin-bottom:4px;">
+      📝 Live Transcript
+    </div>
+    <div id="tx-box" style="
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(167,139,250,0.15);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 0.73rem;
+      color: #c9c9e0;
+      max-height: 160px;
+      overflow-y: auto;
+      line-height: 1.5;
+    "></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
